@@ -227,10 +227,13 @@ export async function adminUploadSkinForUser(
   }
 
   const returnedUrl = String(data.skinUrl);
+  const skinMatch = returnedUrl.match(/\/skins\/([0-9a-f]{32})(?:_\d+)?\.png/i);
+  const returnedUuid = skinMatch?.[1]?.toLowerCase();
+  const expectedUuid = targetUser.minecraft_uuid?.toLowerCase();
   if (
     adminUser.uid !== targetUser.firebase_uid &&
-    targetUser.minecraft_uuid &&
-    !returnedUrl.includes(targetUser.minecraft_uuid)
+    expectedUuid &&
+    (returnedUuid ? returnedUuid !== expectedUuid : !returnedUrl.toLowerCase().includes(expectedUuid))
   ) {
     throw new Error("WORKER_TARGET_UID_UNSUPPORTED");
   }
